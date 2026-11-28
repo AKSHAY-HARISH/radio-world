@@ -1,0 +1,558 @@
+<div class="app-container">
+
+  <!-- Left Navigation -->
+  <aside class="sidebar">
+
+    <div class="brand">
+      <div class="brand-icon">🌐</div>
+      <span>WORLD<br>RADIO</span>
+    </div>
+
+    <div class="nav-items">
+      <div class="nav-item active" title="Explore">
+        <span>◎</span>
+      </div>
+      <div class="nav-item" title="Internet Radio">
+        <span>♫</span>
+      </div>
+    </div>
+
+  </aside>
+
+  <!-- Main Application -->
+  <main class="main-content">
+
+    <!-- Header -->
+    <header class="top-header">
+
+      <div>
+        <h1>World Radio Explorer</h1>
+        <p>Explore the world. Discover internet radio.</p>
+      </div>
+
+      <div class="connection-status">
+        <span class="status-dot"></span>
+        GLOBE ONLINE
+      </div>
+
+    </header>
+
+    <!-- Explorer Layout -->
+    <section class="explorer-layout">
+
+      <!-- Globe -->
+      <div class="globe-section">
+
+        <div class="globe-heading">
+          <span class="live-indicator"></span>
+          GLOBAL EXPLORATION
+        </div>
+
+        <app-globe
+          (locationSelected)="onLocationSelected($event)">
+        </app-globe>
+
+        <div class="globe-instructions">
+          <span>🖱 Drag to rotate</span>
+          <span>＋ Scroll to zoom</span>
+          <span>◎ Click to explore</span>
+        </div>
+
+      </div>
+
+      <!-- Location and Radio Panel -->
+      <aside class="location-panel">
+
+        <!-- Panel Header -->
+        <div class="panel-header">
+
+          <div>
+            <span class="panel-eyebrow">
+              LOCATION INTELLIGENCE
+            </span>
+            <h2>Discover a place</h2>
+          </div>
+
+          <span class="location-icon">⌖</span>
+
+        </div>
+
+        <!-- Empty State -->
+        @if (!selectedCoordinates && !isLoadingLocation) {
+
+          <div class="empty-state">
+
+            <div class="empty-icon">🌍</div>
+
+            <h3>No location selected</h3>
+
+            <p>
+              Click anywhere on the globe to discover
+              its locality, city and country.
+            </p>
+
+          </div>
+
+        }
+
+        <!-- Location Loading -->
+        @if (isLoadingLocation) {
+
+          <div class="loading-state">
+
+            <div class="loader"></div>
+
+            <h3>Identifying location...</h3>
+
+            <p>Fetching geographical information.</p>
+
+          </div>
+
+        }
+
+        <!-- Location Error -->
+        @if (locationError) {
+
+          <div class="error-state">
+            <span>⚠</span>
+            <p>{{ locationError }}</p>
+          </div>
+
+        }
+
+        <!-- Selected Location -->
+        @if (selectedLocation; as location) {
+
+          <div class="location-result">
+
+            <div class="country-label">
+              SELECTED DESTINATION
+            </div>
+
+            <h3 class="city-name">
+              {{ location.city || location.locality || 'Unknown Location' }}
+            </h3>
+
+            <p class="country-name">
+              {{ location.country || 'Country unavailable' }}
+            </p>
+
+            <div class="location-divider"></div>
+
+            <div class="detail-item">
+              <span class="detail-label">LOCALITY</span>
+              <span class="detail-value">
+                {{ location.locality || 'Not available' }}
+              </span>
+            </div>
+
+            <div class="detail-item">
+              <span class="detail-label">CITY</span>
+              <span class="detail-value">
+                {{ location.city || 'Not available' }}
+              </span>
+            </div>
+
+            <div class="detail-item">
+              <span class="detail-label">STATE / REGION</span>
+              <span class="detail-value">
+                {{ location.state || 'Not available' }}
+              </span>
+            </div>
+
+            <div class="detail-item">
+              <span class="detail-label">COUNTRY</span>
+              <span class="detail-value">
+                {{ location.country || 'Not available' }}
+              </span>
+            </div>
+
+            <div class="location-divider"></div>
+
+            <!-- Coordinates -->
+            <div class="coordinates-section">
+
+              <span class="detail-label">
+                GEOGRAPHICAL COORDINATES
+              </span>
+
+              <div class="coordinate-row">
+                <span>LATITUDE</span>
+                <strong>
+                  {{ location.latitude | number:'1.4-4' }}°
+                </strong>
+              </div>
+
+              <div class="coordinate-row">
+                <span>LONGITUDE</span>
+                <strong>
+                  {{ location.longitude | number:'1.4-4' }}°
+                </strong>
+              </div>
+
+            </div>
+
+            <div class="location-divider"></div>
+
+            <!-- Address -->
+            <div class="display-address">
+              <span class="detail-label">FULL ADDRESS</span>
+              <p>{{ location.display_name }}</p>
+            </div>
+
+          </div>
+
+        }
+
+        <!-- Internet Radio Discovery -->
+        @if (selectedLocation) {
+
+          <div class="radio-discovery">
+
+            <div class="location-divider"></div>
+
+            <!-- Radio Heading -->
+            <div class="radio-section-heading">
+
+              <div>
+                <span class="panel-eyebrow">
+                  RADIO DISCOVERY
+                </span>
+                <h3>Internet radio stations</h3>
+              </div>
+
+              <div class="radio-icon">♫</div>
+
+            </div>
+
+            <!-- Loading -->
+            @if (isLoadingStations) {
+
+              <div class="loading-state radio-loading">
+
+                <div class="loader"></div>
+
+                <h3>Finding radio stations...</h3>
+
+                <p>
+                  Searching for internet radio streams near this location.
+                </p>
+
+              </div>
+
+            }
+
+            <!-- Error -->
+            @if (radioError) {
+
+              <div class="error-state">
+                <span>⚠</span>
+                <p>{{ radioError }}</p>
+              </div>
+
+            }
+
+            <!-- Station Results -->
+            @if (radioResponse && !isLoadingStations) {
+
+              <!-- Summary -->
+              <div class="station-summary">
+                <strong>{{ radioResponse.total }}</strong>
+                <span>internet stations discovered</span>
+              </div>
+
+              <!-- Empty Results -->
+              @if (radioResponse.stations.length === 0) {
+
+                <div class="empty-state">
+                  <div class="empty-icon">📻</div>
+                  <h3>No stations found</h3>
+                  <p>
+                    No playable internet radio streams were found
+                    for this location. Try another location.
+                  </p>
+                </div>
+
+              }
+
+              <!-- Internet Radio Stations -->
+              @for (
+                station of radioResponse.stations;
+                track station.station_id
+              ) {
+
+                <article
+                  class="station-card online-card"
+                  [class.active-station]="currentStation?.station_id === station.station_id">
+
+                  <!-- Station Information -->
+                  <div class="station-card-top">
+
+                    @if (station.favicon) {
+
+                      <img
+                        class="station-logo-image"
+                        [src]="station.favicon"
+                        [alt]="station.name"
+                        loading="lazy">
+
+                    } @else {
+
+                      <div class="station-logo online-logo">
+                        🎵
+                      </div>
+
+                    }
+
+                    <div class="station-info">
+                      <strong>{{ station.name }}</strong>
+
+                      <span>
+                        {{ station.language || 'Language unavailable' }}
+                      </span>
+                    </div>
+
+                    <span
+                      class="station-type-badge"
+                      [class.online-badge]="station.is_online"
+                      [class.offline-badge]="!station.is_online">
+
+                      {{ station.is_online ? 'ONLINE' : 'UNVERIFIED' }}
+
+                    </span>
+
+                  </div>
+
+                  <!-- Location and Metadata -->
+                  <div class="station-metadata">
+
+                    <span>
+                      {{ station.country || 'Country unknown' }}
+
+                      @if (station.state) {
+                        · {{ station.state }}
+                      }
+                    </span>
+
+                    <span>
+                      {{ station.codec || 'Unknown format' }}
+
+                      @if (station.bitrate) {
+                        · {{ station.bitrate }} kbps
+                      }
+                    </span>
+
+                  </div>
+
+                  <!-- Tags -->
+                  @if (station.tags.length > 0) {
+
+                    <div class="station-tags">
+
+                      @for (tag of station.tags.slice(0, 3); track tag) {
+                        <span>{{ tag }}</span>
+                      }
+
+                    </div>
+
+                  }
+
+                  <!-- Station Actions -->
+                  <div class="online-card-actions">
+
+                    @if (canPlayStation(station)) {
+
+                      <button
+                        type="button"
+                        class="station-play-button"
+                        [class.station-selected]="currentStation?.station_id === station.station_id"
+                        (click)="playStation(station)">
+
+                        @if (
+                          currentStation?.station_id === station.station_id &&
+                          isPlaying
+                        ) {
+                          <span>Ⅱ</span>
+                          Playing
+                        } @else {
+                          <span>▶</span>
+                          Listen live
+                        }
+
+                      </button>
+
+                    } @else {
+
+                      <span class="unavailable-status">
+                        STREAM UNAVAILABLE
+                      </span>
+
+                    }
+
+                    @if (station.homepage) {
+
+                      <a
+                        class="station-homepage"
+                        [href]="station.homepage"
+                        target="_blank"
+                        rel="noopener noreferrer">
+
+                        Website ↗
+
+                      </a>
+
+                    }
+
+                  </div>
+
+                </article>
+
+              }
+
+            }
+
+          </div>
+
+        }
+
+        <!-- Playback Error -->
+        @if (playbackError) {
+
+          <div class="playback-error">
+            <span>⚠</span>
+            {{ playbackError }}
+          </div>
+
+        }
+
+        <!-- Footer -->
+        <div class="panel-footer">
+          <span>WORLD RADIO EXPLORER</span>
+          <span>INTERNET RADIO</span>
+        </div>
+
+      </aside>
+
+    </section>
+
+    <!-- Persistent Radio Player -->
+    @if (currentStation; as station) {
+
+      <section class="radio-player">
+
+        <div class="player-station-info">
+
+          @if (station.favicon) {
+
+            <img
+              class="player-station-logo"
+              [src]="station.favicon"
+              [alt]="station.name">
+
+          } @else {
+
+            <div class="player-station-logo player-default-logo">
+              📻
+            </div>
+
+          }
+
+          <div class="player-station-details">
+
+            <strong>{{ station.name }}</strong>
+
+            <span>Internet Radio</span>
+
+          </div>
+
+        </div>
+
+        <div class="player-controls">
+
+          <button
+            type="button"
+            class="player-main-button"
+            [disabled]="isLoadingPlayback"
+            (click)="togglePlayback()"
+            [attr.aria-label]="isPlaying ? 'Pause radio' : 'Play radio'">
+
+            @if (isLoadingPlayback) {
+              <span class="player-spinner"></span>
+            } @else if (isPlaying) {
+              <span>Ⅱ</span>
+            } @else {
+              <span>▶</span>
+            }
+
+          </button>
+
+          <div class="player-status">
+
+            @if (isLoadingPlayback) {
+              <span class="status-loading">CONNECTING...</span>
+            } @else if (isPlaying) {
+              <span class="status-playing">
+                <span class="equalizer">▮ ▮ ▮</span>
+                LIVE
+              </span>
+            } @else {
+              <span class="status-paused">PAUSED</span>
+            }
+
+          </div>
+
+        </div>
+
+        <div class="player-volume">
+
+          <span class="volume-icon">
+            {{ volume === 0 ? '🔇' : '🔊' }}
+          </span>
+
+          <input
+            type="range"
+            min="0"
+            max="1"
+            step="0.05"
+            [value]="volume"
+            (input)="setVolume(+$any($event.target).value)"
+            aria-label="Volume">
+
+          <span class="volume-value">
+            {{ volume * 100 | number:'1.0-0' }}%
+          </span>
+
+        </div>
+
+        <button
+          type="button"
+          class="player-stop-button"
+          (click)="stopPlayback()"
+          aria-label="Stop playback"
+          title="Stop playback">
+
+          ✕
+
+        </button>
+
+      </section>
+
+    }
+
+    <!-- Bottom Status Bar -->
+    <footer class="bottom-bar">
+
+      <div>
+        <span class="status-dot"></span>
+        LOCATION SERVICES ACTIVE
+      </div>
+
+      <div>
+        WORLD RADIO EXPLORER
+      </div>
+
+    </footer>
+
+  </main>
+
+</div>
